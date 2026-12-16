@@ -43,6 +43,7 @@ camera_language_guide.md
 /project-memory/
 .workbuddy/
 .worktrees/
+.workbuddy-ai/
 
 # Local backend and desktop artifacts; never commit build output.
 build/depth-runtime/*.zip
