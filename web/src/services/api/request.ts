@@ -164,6 +164,7 @@ const STANDARD_WORKSPACE_OP_TIMEOUT_MS = 15_000;
 const LONG_WORKSPACE_OPS = new Set([
     "canvas.video.add_label",
     "canvas.video.extract_frames",
+    "canvas.video.proof_reel",
     "canvas.video.separate_audio",
     "canvas.video.split_shots",
     "canvas.video.smart_erase",
@@ -179,6 +180,10 @@ const LONG_WORKSPACE_OPS = new Set([
     "media.review",
     "media.analyze_facts",
     "media.transcribe",
+    "director.stage.create",
+    "director.stage.inspect",
+    "director.export.pack",
+    "director.prop.generate_3d",
     "task.wait",
 ]);
 

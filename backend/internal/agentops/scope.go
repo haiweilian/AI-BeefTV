@@ -104,11 +104,11 @@ func (s *AssistantScope) Allows(op *operations.Op, params json.RawMessage) error
 			return nil
 		}
 		return denied("只能搜索当前画布所属项目")
-	case "project.bible.get", "project.delivery.precheck":
+	case "project.bible.get":
 		if s.canvasAllowed(args.CanvasID) {
 			return nil
 		}
-		return denied("只能读取当前画布所属项目的创作设定集或交付预检")
+		return denied("只能读取当前画布所属项目的创作设定集")
 	case "skill.catalog", "skill.market.search", "skill.market.get", "skill.market.file", "media.compile_facts":
 		return nil
 	case "web.search", "web.fetch",
@@ -161,6 +161,11 @@ func (s *AssistantScope) Allows(op *operations.Op, params json.RawMessage) error
 			return nil
 		}
 		return denied("只能读取当前画布或已在界面里引用的画布")
+	case "director.stage.inspect":
+		if s.canvasAllowed(args.CanvasID) {
+			return nil
+		}
+		return denied("只能检视当前画布的 3D 片场")
 	case "canvas.generation.propose":
 		// 写只允许落在当前画布：跨画布写即便带上合法 canvasId 也必须拒绝。
 		if args.CanvasID == s.CanvasID {

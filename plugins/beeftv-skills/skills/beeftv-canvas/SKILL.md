@@ -11,7 +11,7 @@ BeefTV 画布是一份可编辑的节点图。你通过本地工具读写用户�
 
 BeefTV 将全部能力统一归入 7 个命名空间，避免一次性把上百个底层接口塞满上下文：
 
-1. `canvas`：画布摘要（`canvas.digest`）、节点与连线读写、定位移动、界面视图引导（`canvas.ui.control`：聚焦/选中节点、缩放适配、打开或跳转时间线播放头、打开节点预览/云同步弹窗与设置分区）、素材绑定与外部改动撤销。
+1. `canvas`：画布摘要（`canvas.digest`）、节点与连线读写、定位移动、界面视图引导（`canvas.ui.control`：聚焦/选中节点、缩放适配、打开或跳转时间线播放头、打开节点预览/云同步弹窗与设置分区）、3D 导演片场 V2（`director.stage.create` / `director.cast.block` / `director.camera.direct` / `director.stage.inspect` / `director.export.pack` / `director.prop.generate_3d`）、素材绑定与外部改动撤销。
 2. `storyboard`：分镜脚本准备（`canvas.script.prepare`）与按行增删改。
 3. `generate`：模型目录（`model.catalog`）、节点参数与首尾帧绑定配置（`canvas.node.configure` / `canvas.nodes.configure`，与界面 1:1 覆盖图片/视频/音频全量参数，含 `audioVoice`、`audioEmotion`、`audioSpeed`、`audioPitch`、`audioVolume`、`audioInstructions`、`audioRefText`、`audioLanguage`、`audioFormat`、`audioSampleRate`、`audioOperation`）、生成提案/提交/原地重做与任务等待。
 4. `media`：视频抽首尾帧建画布图片节点（`canvas.video.extract_frames`）、音画分离（`canvas.video.separate_audio`）、免费本地合规标识角标（`canvas.video.add_label`）、AI 画质超分（`canvas.media.upscale`）、视频智能擦除/去字幕/去水印/隐私打码（`canvas.video.smart_erase`）、媒体概览/抽帧看图/黑场静音检测/连续审片与转写。
@@ -25,6 +25,7 @@ BeefTV 将全部能力统一归入 7 个命名空间，避免一次性把上百�
 
 配套官方创作技能（按场景按需加载，不必全部预读）：
 - `beeftv-canvas-guide`：BeefTV 画布快捷键、界面入口、提示词增强开关、常见排障与界面面板带路说明。
+- `beeftv-director-stage`：V2 3D 导演片场工作流——单图云端 3D 重建（默认，支持切本地免费深度）、混元 3D 道具生成（`hy-3d-3.6-flash` / `hy-3d-3.6`）、多镜连贯导出（`sequence: true`）、云端 `wand-vega-previs-1.0-*` 一键预演与「精修高清首帧 + 电影成片」两步法导出。
 - `beeftv-director-styles`：5 套旗舰导演风格包（电影实拍、暗黑奇幻、自然科技纪录、皮克斯3D反转、人物微纪录）与去 AI 味守则。
 - `beeftv-h3-prompt`：MiniMax H3 / H3 Max 英文结构化音视频提示词与五种生成模式配法。
 - `beeftv-happywan-prompt`：HappyWan（`happywan` / `happywan-prime`）2–45s 长镜、`replace_element` 换角换物与多模态参考配法。
@@ -64,8 +65,8 @@ BeefTV 将全部能力统一归入 7 个命名空间，避免一次性把上百�
 
 - 制作含跨镜主角、核心产品或主场景的多镜头短片时，内置助手优先调用 `skill_load(id="14811816970252")` 读取「剧本资产视频一条龙创作」技能（外部 MCP 按同样原则执行）：先在画布左侧建并验收「角色定妆三视图 / 场景画风锚点图」，连线锁定全部首帧并逐张质检修瑕，过关后再生成视频、统一音色旁白与情绪匹配 BGM，避免人物漂移或瑕疵流入昂贵视频。
 - 新短片一次调用 `canvas.script.prepare` 提交分镜与可选首帧/视频草稿模板；单镜修改用 `canvas.script.row.update` 同步未手改草稿。
-- 在首页**开始创作**对话框或无限画布内（左侧项目栏的剧本诊断 / 角色定妆 / 过审交付与右侧 BeefTV Agent）编排多集连载项目时，内置助手与外部 MCP 统一按人机同权调用短剧项目工具：`project.drama.upsert`（创建/更新剧集与剧本正文并与画布双向关联）、`project.character.lock`（锁定角色服装锚点、一手定妆母图与专属 TTS 音色）、`project.unit.shots_upsert`（批量拆分并推进 `story` 工作流状态）与 `project.delivery.precheck`（汇总交付准备度，再配合 `media_check` / `media_transcribe` / `canvas.video.add_label` 完成 0 元过审体检）；同时必须用 `canvas.script.prepare` + `canvas.edge.create` 在画布铺出「角色定妆/拆分图 → 首帧 → 视频 → 配音/BGM」完整连线并编排时间线，避免只生一张单图加散落视频节点。
-- 需要从已生成视频里取首帧/尾帧做前后接镜时，调 `canvas.video.extract_frames`（本地免费 FFmpeg，支持 `preset: "first" | "last" | "first_last"` 或 `timesMs`），会在画布上直接建好就绪图片节点；需要分离人声/伴奏或拆出静音画面时调 `canvas.video.separate_audio`。
+- 制作多集连载短剧/漫剧项目时，统一复用纯画布核心能力编排（不维护平行侧栏表单）：用 `project.bible.get` / `project.bible.update` 维护跨集视觉圣经与世界观，用 `asset.entity.upsert`（支持 `placeOnCanvas` 与版本锁定）统一管理角色/场景/道具主体卡与音色定妆，用 `canvas.script.prepare` + `canvas.edge.create` 在画布铺出「角色定妆/拆分图 → 首帧 → 视频 → 配音/BGM」完整连线工作流，最后配合 `media.check` / `media.review` / `media.transcribe` / `canvas.video.add_label` / `canvas.video.proof_reel` 与 `canvas.timeline.deliver` 完成 0 元体检与成片交付。
+- 需要从已生成视频里取首帧/尾帧做前后接镜时，调 `canvas.video.extract_frames`（本地免费 FFmpeg，支持 `preset: "first" | "last" | "first_last"` 或 `timesMs`），会在画布上直接建好就绪图片节点；需要分离人声/伴奏或拆出静音画面时调 `canvas.video.separate_audio`；需要为过审/存证合成 30–45s AI 制作过程证明视频时调免费本地工具 `canvas.video.proof_reel`。所有画布派生视频/音频节点（含 `video_label`、`separated_audio`、`video_shot`、`proof_reel`）可直接送入 `canvas.timeline.update` / `canvas.timeline.deliver` 剪辑，无需额外转存素材库。
 - 需要对成图/成片做 AI 画质超分（`canvas.media.upscale`，默认优先自部署高性价比超分：视频 `FlashVSR+` / 图片 `SeedVR2`）或视频去字幕/去水印/隐私打码（`canvas.video.smart_erase`，去文字/角标水印优先传 `eraseMethod: "custom"` + 归一化 `region` + `watermarkModel: "basic"`）时，可先传 `estimateOnly: true` 免费询价，再走正式提交（内置助手自动走统一花费审批，外置 MCP 携带稳定 `operationId` 后用 `task.wait` 等待）。
 - **高频王牌提效链路**：
   - **480p 试样锁表演 → AI 超分 2× 升 1080p**：高单价/复杂动作视频先跑 480p 试样验收表演与构图，确认过关后直接调 `canvas.media.upscale` 升至 1080p，保住已通过演技并显著降低抽卡成本；
